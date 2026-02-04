@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STREXCEL - Service Package Comparison</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #503272 0%, #1e8e96 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+            color: #fdfdfd;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.95;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .comparison-wrapper {
+            background: #fdfdfd;
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+            overflow-x: auto;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+        }
+
+        .comparison-table thead {
+            background: linear-gradient(135deg, #503272, #1e8e96);
+        }
+
+        .comparison-table thead th {
+            padding: 25px 15px;
+            text-align: center;
+            color: #fdfdfd;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border-right: 2px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+        }
+
+        .comparison-table thead th:last-child {
+            border-right: none;
+        }
+
+        .comparison-table thead th:first-child {
+            text-align: left;
+            background: #503272;
+            border-radius: 15px 0 0 0;
+            width: 25%;
+        }
+
+        .comparison-table thead th.premium-col {
+            background: linear-gradient(135deg, #1e8e96, #16737a);
+            border-radius: 0 15px 0 0;
+        }
+
+        .premium-badge {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1e8e96;
+            color: #fdfdfd;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 10px rgba(30, 142, 150, 0.3);
+            white-space: nowrap;
+        }
+
+        .comparison-table tbody tr {
+            border-bottom: 1px solid #ecf0f1;
+            transition: background 0.2s ease;
+        }
+
+        .comparison-table tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .comparison-table tbody td {
+            padding: 18px 15px;
+            text-align: center;
+            vertical-align: middle;
+            color: #503272;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            border-right: 1px solid #b7bfcc;
+        }
+
+        .comparison-table tbody td:first-child {
+            text-align: left;
+            font-weight: 600;
+            background: #f8f9fa;
+            color: #503272;
+            border-right: 2px solid #b7bfcc;
+        }
+
+        .comparison-table tbody td:last-child {
+            border-right: none;
+            background: #fff8f8;
+        }
+
+        .checkmark {
+            color: #1e8e96;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .crossmark {
+            color: #7f8290;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .cta-row td {
+            padding: 30px 15px !important;
+            background: #fdfdfd !important;
+            border-top: 2px solid #b7bfcc;
+        }
+
+        .cta-btn {
+            display: inline-block;
+            width: 100%;
+            max-width: 200px;
+            background: linear-gradient(135deg, #503272, #1e8e96);
+            color: #fdfdfd;
+            text-decoration: none;
+            padding: 15px 25px;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .cta-btn:hover {
+            background: linear-gradient(135deg, #1e8e96, #503272);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(30, 142, 150, 0.4);
+        }
+
+        .cta-btn.premium {
+            background: linear-gradient(135deg, #1e8e96, #16737a);
+            font-size: 1.05rem;
+            padding: 16px 28px;
+        }
+
+        .cta-btn.premium:hover {
+            background: linear-gradient(135deg, #16737a, #1e8e96);
+            box-shadow: 0 10px 25px rgba(30, 142, 150, 0.5);
+        }
+
+        /* Mobile Cards */
+        .mobile-view {
+            display: none;
+        }
+
+        .package-card {
+            background: #fdfdfd;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border: 3px solid transparent;
+        }
+
+        .package-card.premium {
+            border-color: #1e8e96;
+            box-shadow: 0 15px 40px rgba(30, 142, 150, 0.25);
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #503272, #1e8e96);
+            color: #fdfdfd;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            text-align: center;
+            position: relative;
+        }
+
+        .package-card.premium .card-header {
+            background: linear-gradient(135deg, #1e8e96, #16737a);
+        }
+
+        .card-header h3 {
+            font-size: 1.4rem;
+            margin-bottom: 5px;
+        }
+
+        .mobile-premium-badge {
+            background: #1e8e96;
+            color: #fdfdfd;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+
+        .feature-row {
+            padding: 15px 0;
+            border-bottom: 1px solid #b7bfcc;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .feature-row:last-child {
+            border-bottom: none;
+        }
+
+        .feature-label {
+            font-weight: 600;
+            color: #503272;
+            flex: 1;
+            font-size: 0.95rem;
+        }
+
+        .feature-value {
+            color: #7f8290;
+            text-align: right;
+            flex: 1;
+            font-size: 0.9rem;
+        }
+
+        /* Summary Section */
+        .summary-section {
+            margin-top: 50px;
+            background: #fdfdfd;
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+        }
+
+        .summary-section h2 {
+            text-align: center;
+            color: #503272;
+            margin-bottom: 30px;
+            font-size: 2rem;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .summary-card {
+            padding: 25px;
+            border-radius: 15px;
+            border-left: 5px solid;
+        }
+
+        .summary-card h3 {
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        .summary-card p {
+            color: #503272;
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        .summary-card:nth-child(1) {
+            background: linear-gradient(135deg, #e8f3f5, #d4ebee);
+            border-left-color: #1e8e96;
+        }
+
+        .summary-card:nth-child(1) h3 {
+            color: #1e8e96;
+        }
+
+        .summary-card:nth-child(2) {
+            background: linear-gradient(135deg, #e8e3f2, #d9d0e8);
+            border-left-color: #503272;
+        }
+
+        .summary-card:nth-child(2) h3 {
+            color: #503272;
+        }
+
+        .summary-card:nth-child(3) {
+            background: linear-gradient(135deg, #f0f4f7, #e3eaef);
+            border-left-color: #7f8290;
+        }
+
+        .summary-card:nth-child(3) h3 {
+            color: #503272;
+        }
+
+        .summary-card:nth-child(4) {
+            background: linear-gradient(135deg, #d4ebee, #c5e4e8);
+            border-left-color: #1e8e96;
+            box-shadow: 0 5px 20px rgba(30, 142, 150, 0.2);
+        }
+
+        .summary-card:nth-child(4) h3 {
+            color: #1e8e96;
+        }
+
+        .summary-card:nth-child(4) p {
+            font-weight: 600;
+        }
+
+        /* Pricing Modal Styles */
+        .pricing-toggle {
+            display: inline-block;
+            background: linear-gradient(135deg, #503272, #1e8e96);
+            color: #fdfdfd;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 15px 0;
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+        .pricing-toggle:hover {
+            background: linear-gradient(135deg, #1e8e96, #503272);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(30, 142, 150, 0.3);
+        }
+
+        .pricing-modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(80, 50, 114, 0.8);
+            backdrop-filter: blur(5px);
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .pricing-modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .pricing-modal-content {
+            background: #fdfdfd;
+            border-radius: 25px;
+            padding: 40px;
+            max-width: 900px;
+            width: 100%;
+            position: relative;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3);
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #ff6b6b;
+            color: #fdfdfd;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 1.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+            box-shadow: 0 4px 10px rgba(255, 107, 107, 0.4);
+            z-index: 10;
+        }
+
+        .modal-close:hover {
+            background: #ff5252;
+            transform: rotate(90deg) scale(1.1);
+            box-shadow: 0 6px 15px rgba(255, 107, 107, 0.6);
+        }
+
+        .modal-header {
+            margin-bottom: 30px;
+        }
+
+        .modal-header h2 {
+            color: #503272;
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+
+        .modal-header p {
+            color: #7f8290;
+            font-size: 1rem;
+        }
+
+        .pricing-comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .pricing-option {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            border: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .pricing-option.recommended {
+            background: linear-gradient(135deg, #e8f3f5, #d4ebee);
+            border-color: #1e8e96;
+            position: relative;
+        }
+
+        .pricing-option.recommended::before {
+            content: 'RECOMMENDED';
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1e8e96;
+            color: #fdfdfd;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .pricing-option h3 {
+            color: #503272;
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .pricing-option.recommended h3 {
+            color: #1e8e96;
+        }
+
+        .price-detail {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #b7bfcc;
+        }
+
+        .price-detail:last-child {
+            border-bottom: none;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid #503272;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .price-detail.recommended-price:last-child {
+            border-top-color: #1e8e96;
+        }
+
+        .price-label {
+            color: #503272;
+            font-weight: 600;
+        }
+
+        .price-value {
+            color: #7f8290;
+            font-weight: 600;
+        }
+
+        .price-value.highlight {
+            color: #1e8e96;
+            font-weight: 700;
+        }
+
+        .savings-banner {
+            background: linear-gradient(135deg, #1e8e96, #16737a);
+            color: #fdfdfd;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .savings-banner h3 {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+        }
+
+        .savings-banner p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+        }
+
+        @media (max-width: 768px) {
+            .pricing-modal-content {
+                padding: 30px 20px;
+                margin: 20px;
+            }
+
+            .pricing-comparison {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .modal-header h2 {
+                font-size: 1.4rem;
+            }
+
+            .pricing-option {
+                padding: 20px;
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .comparison-wrapper {
+                padding: 30px 20px;
+            }
+
+            .comparison-table {
+                min-width: 800px;
+                font-size: 0.9rem;
+            }
+
+            .comparison-table thead th,
+            .comparison-table tbody td {
+                padding: 12px 10px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 20px 10px;
+            }
+
+            .header h1 {
+                font-size: 2.2rem;
+            }
+
+            .header p {
+                font-size: 1rem;
+                padding: 0 10px;
+            }
+
+            .comparison-wrapper {
+                padding: 20px 15px;
+            }
+
+            .comparison-table {
+                display: none;
+            }
+
+            .mobile-view {
+                display: block;
+            }
+
+            .summary-section {
+                padding: 30px 20px;
+            }
+
+            .summary-section h2 {
+                font-size: 1.6rem;
+            }
+
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 15px 5px;
+            }
+
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .header p {
+                font-size: 0.9rem;
+            }
+
+            .comparison-wrapper {
+                padding: 15px 10px;
+            }
+
+            .package-card {
+                padding: 20px;
+            }
+
+            .card-header {
+                padding: 20px;
+            }
+
+            .card-header h3 {
+                font-size: 1.2rem;
+            }
+
+            .feature-label,
+            .feature-value {
+                font-size: 0.85rem;
+            }
+
+            .cta-btn {
+                font-size: 0.9rem;
+                padding: 12px 20px;
+            }
+
+            .summary-section {
+                padding: 20px 15px;
+            }
+
+            .summary-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Service Package Comparison</h1>
+            <p>Choose the perfect solution for your restaurant's growth</p>
+        </div>
+
+        <div class="comparison-wrapper">
+            <!-- Desktop Table View -->
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Features & Benefits</th>
+                        <th>VIP Loyalty System</th>
+                        <th>VIP Loyalty System Multi-Channel</th>
+                        <th>Complete Restaurant Solution</th>
+                        <th class="premium-col">
+                            <span class="premium-badge">⭐ BEST VALUE</span>
+                            Ultimate Restaurant Solution
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Ideal For</td>
+                        <td>Restaurants starting with loyalty marketing</td>
+                        <td>Restaurants ready for multi-channel engagement</td>
+                        <td>Restaurants that want loyalty, reviews & order automation</td>
+                        <td>Restaurants seeking full automation, engagement & referrals</td>
+                    </tr>
+                    <tr>
+                        <td>Primary Pain Point Solved</td>
+                        <td>Low repeat sales from lack of follow-up</td>
+                        <td>Low open rates and poor engagement from single-channel campaigns</td>
+                        <td>Missed orders and weak review follow-up</td>
+                        <td>Overwhelming manual tasks across loyalty, reviews & referrals</td>
+                    </tr>
+                    <tr>
+                        <td>Main Solution Provided</td>
+                        <td>Automated email campaigns to re-engage customers</td>
+                        <td>Multi-channel messaging for maximum open rates</td>
+                        <td>Unified loyalty + reviews + smart ordering</td>
+                        <td>Fully integrated loyalty, reviews, referrals, and AI order automation</td>
+                    </tr>
+                    <tr>
+                        <td>Campaign Communication Limit</td>
+                        <td>10,000 monthly<br>(Email only)</td>
+                        <td>10,000 monthly<br>(Multi-channel)</td>
+                        <td>Unlimited<br>(Email only)</td>
+                        <td>Unlimited<br>(Multi-channel)</td>
+                    </tr>
+                    <tr>
+                        <td>Communication Channels</td>
+                        <td>Email only</td>
+                        <td>Email, SMS, WhatsApp, iMessage</td>
+                        <td>Email only</td>
+                        <td>Email, SMS, WhatsApp, iMessage</td>
+                    </tr>
+                    <tr>
+                        <td>Promotional Microsite / Hub</td>
+                        <td><span class="checkmark">✓</span></td>
+                        <td><span class="checkmark">✓</span></td>
+                        <td><span class="checkmark">✓</span></td>
+                        <td><span class="checkmark">✓</span></td>
+                    </tr>
+                    <tr>
+                        <td>Custom URLs for Promotions</td>
+                        <td><span class="checkmark">✓</span></td>
+                        <td><span class="checkmark">✓</span></td>
+                        <td><span class="checkmark">✓</span></td>
+                        <td><span class="checkmark">✓</span></td>
+                    </tr>
+                    <tr>
+                        <td>Loyalty & Subscriber Landing Pages</td>
+                        <td><span class="checkmark">✓</span></td>
+                        <td><span class="checkmark">✓</span></td>
+                        <td><span class="checkmark">✓</span></td>
+                        <td><span class="checkmark">✓</span></td>
+                    </tr>
+                    <tr>
+                        <td>Message Scheduling / Automation</td>
+                        <td><span class="checkmark">✓</span></td>
+                        <td><span class="checkmark">✓</span></td>
+                        <td><span class="checkmark">✓</span></td>
+                        <td><span class="checkmark">✓</span></td>
+                    </tr>
+                    <tr>
+                        <td>Review Request System</td>
+                        <td><span class="crossmark">✗</span></td>
+                        <td><span class="crossmark">✗</span></td>
+                        <td><span class="checkmark">✓</span></td>
+                        <td><span class="checkmark">✓</span></td>
+                    </tr>
+                    <tr>
+                        <td>Referral System</td>
+                        <td><span class="crossmark">✗</span></td>
+                        <td><span class="crossmark">✗</span></td>
+                        <td><span class="crossmark">✗</span></td>
+                        <td><span class="checkmark">✓</span></td>
+                    </tr>
+                    <tr>
+                        <td>Smart Order AI System</td>
+                        <td><span class="crossmark">✗</span></td>
+                        <td><span class="crossmark">✗</span></td>
+                        <td><span class="checkmark">✓</span><br>(Email integration)</td>
+                        <td><span class="checkmark">✓</span><br>(Multi-channel integration)</td>
+                    </tr>
+                    <tr>
+                        <td>Multi-Channel Advantage</td>
+                        <td><span class="crossmark">✗</span></td>
+                        <td><span class="checkmark">✓</span><br>(Higher open rates)</td>
+                        <td><span class="crossmark">✗</span></td>
+                        <td><span class="checkmark">✓</span><br>(Maximum open rates)</td>
+                    </tr>
+                    <tr>
+                        <td>Unlimited Campaigns</td>
+                        <td><span class="crossmark">✗</span></td>
+                        <td><span class="crossmark">✗</span></td>
+                        <td><span class="checkmark">✓</span></td>
+                        <td><span class="checkmark">✓</span></td>
+                    </tr>
+                    <tr>
+                        <td>Automation Level</td>
+                        <td>Basic</td>
+                        <td>Moderate</td>
+                        <td>Advanced</td>
+                        <td>Complete</td>
+                    </tr>
+                    <tr>
+                        <td>Support Focus</td>
+                        <td>Email-based loyalty support</td>
+                        <td>Multi-channel engagement strategy</td>
+                        <td>Loyalty, reviews, and order management</td>
+                        <td>Full automation, communication, reviews, and referrals</td>
+                    </tr>
+                    <tr>
+                        <td>Best For You If...</td>
+                        <td>You're just starting with customer retention.</td>
+                        <td>You want to boost open and response rates across all channels.</td>
+                        <td>You want to automate loyalty, reviews, and order tracking.</td>
+                        <td>You want a fully integrated restaurant growth system.</td>
+                    </tr>
+                    <tr>
+                        <td>Pricing Details</td>
+                        <td><button class="pricing-toggle" onclick="openPricingModal('modal1')">View Pricing Options
+                                💰</button></td>
+                        <td><button class="pricing-toggle" onclick="openPricingModal('modal2')">View Pricing Options
+                                💰</button></td>
+                        <td><button class="pricing-toggle" onclick="openPricingModal('modal3')">View Pricing Options
+                                💰</button></td>
+                        <td><button class="pricing-toggle" onclick="openPricingModal('modal4')">View Pricing Options
+                                💰</button></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- Mobile Card View -->
+            <div class="mobile-view">
+                <!-- Package 1 -->
+                <div class="package-card">
+                    <div class="card-header">
+                        <h3>VIP Loyalty System</h3>
+                    </div>
+
+                    <div class="feature-row">
+                        <span class="feature-label">Ideal For</span>
+                        <span class="feature-value">Restaurants starting with loyalty marketing</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Primary Pain Point Solved</span>
+                        <span class="feature-value">Low repeat sales from lack of follow-up</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Main Solution Provided</span>
+                        <span class="feature-value">Automated email campaigns to re-engage customers</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Campaign Communication Limit</span>
+                        <span class="feature-value">10,000 monthly (Email only)</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Communication Channels</span>
+                        <span class="feature-value">Email only</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Promotional Microsite / Hub</span>
+                        <span class="feature-value checkmark">✓</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Custom URLs for Promotions</span>
+                        <span class="feature-value checkmark">✓</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Loyalty & Subscriber Landing Pages</span>
+                        <span class="feature-value checkmark">✓</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Message Scheduling / Automation</span>
+                        <span class="feature-value checkmark">✓</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Review Request System</span>
+                        <span class="feature-value crossmark">✗</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Referral System</span>
+                        <span class="feature-value crossmark">✗</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Smart Order AI System</span>
+                        <span class="feature-value crossmark">✗</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Multi-Channel Advantage</span>
+                        <span class="feature-value crossmark">✗</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Unlimited Campaigns</span>
+                        <span class="feature-value crossmark">✗</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Automation Level</span>
+                        <span class="feature-value">Basic</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Support Focus</span>
+                        <span class="feature-value">Email-based loyalty support</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Best For You If...</span>
+                        <span class="feature-value">You're just starting with customer retention.</span>
+                    </div>
+
+                    <button class="pricing-toggle" onclick="openPricingModal('modal1')"
+                        style="width: 100%; margin-top: 20px;">View Pricing Options 💰</button>
+                </div>
+
+                <!-- Package 2 -->
+                <div class="package-card">
+                    <div class="card-header">
+                        <h3>VIP Loyalty System Multi-Channel</h3>
+                    </div>
+
+                    <div class="feature-row">
+                        <span class="feature-label">Ideal For</span>
+                        <span class="feature-value">Restaurants ready for multi-channel engagement</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Primary Pain Point Solved</span>
+                        <span class="feature-value">Low open rates and poor engagement from single-channel
+                            campaigns</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Main Solution Provided</span>
+                        <span class="feature-value">Multi-channel messaging for maximum open rates</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Campaign Communication Limit</span>
+                        <span class="feature-value">10,000 monthly (Multi-channel)</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Communication Channels</span>
+                        <span class="feature-value">Email, SMS, WhatsApp, iMessage</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Promotional Microsite / Hub</span>
+                        <span class="feature-value checkmark">✓</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Custom URLs for Promotions</span>
+                        <span class="feature-value checkmark">✓</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Loyalty & Subscriber Landing Pages</span>
+                        <span class="feature-value checkmark">✓</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Message Scheduling / Automation</span>
+                        <span class="feature-value checkmark">✓</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Review Request System</span>
+                        <span class="feature-value crossmark">✗</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Referral System</span>
+                        <span class="feature-value crossmark">✗</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Smart Order AI System</span>
+                        <span class="feature-value crossmark">✗</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Multi-Channel Advantage</span>
+                        <span class="feature-value checkmark">✓ (Higher open rates)</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Unlimited Campaigns</span>
+                        <span class="feature-value crossmark">✗</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Automation Level</span>
+                        <span class="feature-value">Moderate</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Support Focus</span>
+                        <span class="feature-value">Multi-channel engagement strategy</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Best For You If...</span>
+                        <span class="feature-value">You want to boost open and response rates across all
+                            channels.</span>
+                    </div>
+
+                    <button class="pricing-toggle" onclick="openPricingModal('modal2')"
+                        style="width: 100%; margin-top: 20px;">View Pricing Options 💰</button>
+                </div>
+
+                <!-- Package 3 -->
+                <div class="package-card">
+                    <div class="card-header">
+                        <h3>Complete Restaurant Solution</h3>
+                    </div>
+
+                    <div class="feature-row">
+                        <span class="feature-label">Ideal For</span>
+                        <span class="feature-value">Restaurants that want loyalty, reviews & order automation</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Primary Pain Point Solved</span>
+                        <span class="feature-value">Missed orders and weak review follow-up</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Main Solution Provided</span>
+                        <span class="feature-value">Unified loyalty + reviews + smart ordering</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Campaign Communication Limit</span>
+                        <span class="feature-value">Unlimited (Email only)</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Communication Channels</span>
+                        <span class="feature-value">Email only</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Promotional Microsite / Hub</span>
+                        <span class="feature-value checkmark">✓</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Custom URLs for Promotions</span>
+                        <span class="feature-value checkmark">✓</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Loyalty & Subscriber Landing Pages</span>
+                        <span class="feature-value checkmark">✓</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Message Scheduling / Automation</span>
+                        <span class="feature-value checkmark">✓</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Review Request System</span>
+                        <span class="feature-value checkmark">✓</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Referral System</span>
+                        <span class="feature-value crossmark">✗</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Smart Order AI System</span>
+                        <span class="feature-value checkmark">✓ (Email integration)</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Multi-Channel Advantage</span>
+                        <span class="feature-value crossmark">✗</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Unlimited Campaigns</span>
+                        <span class="feature-value checkmark">✓</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Automation Level</span>
+                        <span class="feature-value">Advanced</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Support Focus</span>
+                        <span class="feature-value">Loyalty, reviews, and order management</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Best For You If...</span>
+                        <span class="feature-value">You want to automate loyalty, reviews, and order tracking.</span>
+                    </div>
+
+                    <button class="pricing-toggle" onclick="openPricingModal('modal3')"
+                        style="width: 100%; margin-top: 20px;">View Pricing Options 💰</button>
+                </div>
+
+                <!-- Package 4 - Premium -->
+                <div class="package-card premium">
+                    <div class="card-header">
+                        <span class="mobile-premium-badge">⭐ BEST VALUE</span>
+                        <h3>Ultimate Restaurant Solution</h3>
+                    </div>
+
+                    <div class="feature-row">
+                        <span class="feature-label">Ideal For</span>
+                        <span class="feature-value">Restaurants seeking full automation, engagement & referrals</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Primary Pain Point Solved</span>
+                        <span class="feature-value">Overwhelming manual tasks across loyalty, reviews & referrals</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Main Solution Provided</span>
+                        <span class="feature-value">Fully integrated loyalty, reviews, referrals, and AI order
+                            automation</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Campaign Communication Limit</span>
+                        <span class="feature-value">Unlimited (Multi-channel)</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Communication Channels</span>
+                        <span class="feature-value">Email, SMS, WhatsApp, iMessage</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Promotional Microsite / Hub</span>
+                        <span class="feature-value checkmark">✓</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Custom URLs for Promotions</span>
+                        <span class="feature-value checkmark">✓</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Loyalty & Subscriber Landing Pages</span>
+                        <span class="feature-value checkmark">✓</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Message Scheduling / Automation</span>
+                        <span class="feature-value checkmark">✓</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Review Request System</span>
+                        <span class="feature-value checkmark">✓</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Referral System</span>
+                        <span class="feature-value checkmark">✓</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Smart Order AI System</span>
+                        <span class="feature-value checkmark">✓ (Multi-channel integration)</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Multi-Channel Advantage</span>
+                        <span class="feature-value checkmark">✓ (Maximum open rates)</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Unlimited Campaigns</span>
+                        <span class="feature-value checkmark">✓</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Automation Level</span>
+                        <span class="feature-value">Complete</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Support Focus</span>
+                        <span class="feature-value">Full automation, communication, reviews, and referrals</span>
+                    </div>
+                    <div class="feature-row">
+                        <span class="feature-label">Best For You If...</span>
+                        <span class="feature-value">You want a fully integrated restaurant growth system.</span>
+                    </div>
+
+                    <button class="pricing-toggle" onclick="openPricingModal('modal4')"
+                        style="width: 100%; margin-top: 20px;">View Pricing Options 💰</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pricing Modals -->
+        <!-- Modal 1: VIP Loyalty System -->
+        <div id="modal1" class="pricing-modal" onclick="closeModalOnOutsideClick(event, 'modal1')">
+            <div class="pricing-modal-content" onclick="event.stopPropagation()">
+                <button class="modal-close" onclick="closePricingModal('modal1')">×</button>
+                <div class="modal-header">
+                    <h2>VIP Loyalty System</h2>
+                    <p>VIP Loyalty System with Email Integration Only</p>
+                </div>
+
+                <div class="pricing-comparison">
+                    <div class="pricing-option">
+                        <h3>Monthly Subscription</h3>
+                        <div class="price-detail">
+                            <span class="price-label">Setup Fee:</span>
+                            <span class="price-value">₦1,500,000</span>
+                        </div>
+                        <div class="price-detail">
+                            <span class="price-label">Monthly Fee:</span>
+                            <span class="price-value">₦800,000</span>
+                        </div>
+                        <div class="price-detail">
+                            <span class="price-label">12 Months:</span>
+                            <span class="price-value">₦9,600,000</span>
+                        </div>
+                        <div class="price-detail">
+                            <span class="price-label">Total Year 1:</span>
+                            <span class="price-value">₦9,600,000</span>
+                        </div>
+                    </div>
+
+                    <div class="pricing-option recommended">
+                        <h3>Annual Subscription</h3>
+                        <div class="price-detail recommended-price">
+                            <span class="price-label">Setup Fee:</span>
+                            <span class="price-value highlight">₦0 (FREE!)</span>
+                        </div>
+                        <div class="price-detail recommended-price">
+                            <span class="price-label">Annual Fee:</span>
+                            <span class="price-value">₦8,000,000</span>
+                        </div>
+                        <div class="price-detail recommended-price">
+                            <span class="price-label">We charge only for 10 months</span>
+                            <span class="price-value highlight">₦8,000,000</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="savings-banner">
+                    <h3>💰 Save ₦1,600,000</h3>
+                    <p>16.6% Cost Reduction with Annual Subscription</p>
+                </div>
+
+                <a href="https://servprop.strexcel.com/rfestimate---vip-loyalty-system" class="cta-btn"
+                    style="width: 100%; max-width: 100%; margin-top: 25px; display: block;">Subscribe Now</a>
+            </div>
+        </div>
+
+        <!-- Modal 2: VIP Loyalty System Multi-Channel -->
+        <div id="modal2" class="pricing-modal" onclick="closeModalOnOutsideClick(event, 'modal2')">
+            <div class="pricing-modal-content" onclick="event.stopPropagation()">
+                <button class="modal-close" onclick="closePricingModal('modal2')">×</button>
+                <div class="modal-header">
+                    <h2>VIP Loyalty System Multi-Channel</h2>
+                    <p>VIP Loyalty System with Multi-Channel - SMS/WhatsApp/iMessage Integration</p>
+                </div>
+
+                <div class="pricing-comparison">
+                    <div class="pricing-option">
+                        <h3>Monthly Subscription</h3>
+                        <div class="price-detail">
+                            <span class="price-label">Setup Fee:</span>
+                            <span class="price-value">₦1,800,000</span>
+                        </div>
+                        <div class="price-detail">
+                            <span class="price-label">Monthly Fee:</span>
+                            <span class="price-value">₦1,000,000</span>
+                        </div>
+                        <div class="price-detail">
+                            <span class="price-label">12 Months:</span>
+                            <span class="price-value">₦12,000,000</span>
+                        </div>
+                        <div class="price-detail">
+                            <span class="price-label">Total Year 1:</span>
+                            <span class="price-value">₦13,800,000</span>
+                        </div>
+
+                    </div>
+
+                    <div class="pricing-option recommended">
+                        <h3>Annual Subscription</h3>
+                        <div class="price-detail recommended-price">
+                            <span class="price-label">Setup Fee:</span>
+                            <span class="price-value highlight">₦0 (FREE!)</span>
+                        </div>
+                        <div class="price-detail recommended-price">
+                            <span class="price-label">Annual Fee:</span>
+                            <span class="price-value">₦10,000,000</span>
+                        </div>
+                        <div class="price-detail recommended-price">
+                            <span class="price-label">Total Year 1:</span>
+                            <span class="price-value highlight">₦10,000,000</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="savings-banner">
+                    <h3>💰 Save ₦3,800,000</h3>
+                    <p>28% Cost Reduction with Annual Subscription</p>
+                </div>
+
+                <a href="https://servprop.strexcel.com/rfestimate---vip-loyalty-system-multi-channel" class="cta-btn"
+                    style="width: 100%; max-width: 100%; margin-top: 25px; display: block;">Subscribe Now</a>
+            </div>
+        </div>
+
+        <!-- Modal 3: Complete Restaurant Solution -->
+        <div id="modal3" class="pricing-modal" onclick="closeModalOnOutsideClick(event, 'modal3')">
+            <div class="pricing-modal-content" onclick="event.stopPropagation()">
+                <button class="modal-close" onclick="closePricingModal('modal3')">×</button>
+                <div class="modal-header">
+                    <h2>Complete Restaurant Solution</h2>
+                    <p>VIP Loyalty System + Review Request System + Smart Order AI System with Email Integration Only.
+                    </p>
+                </div>
+
+                <div class="pricing-comparison">
+                    <div class="pricing-option">
+                        <h3>Monthly Subscription</h3>
+                        <div class="price-detail">
+                            <span class="price-label">Setup Fee:</span>
+                            <span class="price-value">₦2,100,000</span>
+                        </div>
+                        <div class="price-detail">
+                            <span class="price-label">Monthly Fee:</span>
+                            <span class="price-value">₦1,200,000</span>
+                        </div>
+                        <div class="price-detail">
+                            <span class="price-label">12 Months:</span>
+                            <span class="price-value">₦14,400,000</span>
+                        </div>
+                        <div class="price-detail">,
+                        <span class="price-label">Total Year 1:</span>
+                            <span class="price-value">₦16,500,000</span>
+                        </div>
+                    </div>
+
+                    <div class="pricing-option recommended">
+                        <h3>Annual Subscription</h3>
+                        <div class="price-detail recommended-price">
+                            <span class="price-label">Setup Fee:</span>
+                            <span class="price-value highlight">₦0 (FREE!)</span>
+                        </div>
+                        <div class="price-detail recommended-price">
+                            <span class="price-label">Annual Fee:</span>
+                            <span class="price-value">₦12,000,000</span>
+                        </div>
+                        <div class="price-detail recommended-price">
+                            <span class="price-label">Total Year 1:</span>
+                            <span class="price-value highlight">₦12,000,000</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="savings-banner">
+                    <h3>💰 Save ₦4,500,000</h3>
+                    <p>27.2% Cost Reduction with Annual Subscription</p>
+                </div>
+
+                <a href="https://servprop.strexcel.com/rfestimate---complete-restaurant-solution" class="cta-btn"
+                    style="width: 100%; max-width: 100%; margin-top: 25px; display: block;">Subscribe Now</a>
+            </div>
+        </div>
+
+        <!-- Modal 4: Ultimate Restaurant Solution -->
+        <div id="modal4" class="pricing-modal" onclick="closeModalOnOutsideClick(event, 'modal4')">
+            <div class="pricing-modal-content" onclick="event.stopPropagation()">
+                <button class="modal-close" onclick="closePricingModal('modal4')">×</button>
+                <div class="modal-header">
+                    <h2>⭐ Ultimate Restaurant Solution</h2>
+                    <p>VIP Loyalty System + Review Request System + Referral System + Smart Order AI System with
+                        Multi-Channel - SMS/WhatsApp/iMessage Integration.</p>
+                </div>
+
+                <div class="pricing-comparison">
+                    <div class="pricing-option">
+                        <h3>Monthly Subscription</h3>
+                        <div class="price-detail">
+                            <span class="price-label">Setup Fee:</span>
+                            <span class="price-value">₦2,500,000</span>
+                        </div>
+                        <div class="price-detail">
+                            <span class="price-label">Monthly Fee:</span>
+                            <span class="price-value">₦1,500,000</span>
+                        </div>
+                        <div class="price-detail">
+                            <span class="price-label">12 Months:</span>
+                            <span class="price-value">₦18,000,000</span>
+                        </div>
+                        <div class="price-detail">
+                            <span class="price-label">Total Year 1:</span>
+                            <span class="price-value">₦20,500,000</span>
+                        </div>
+                    </div>
+
+                    <div class="pricing-option recommended">
+                        <h3>Annual Subscription</h3>
+                        <div class="price-detail recommended-price">
+                            <span class="price-label">Setup Fee:</span>
+                            <span class="price-value highlight">₦0 (FREE!)</span>
+                        </div>
+                        <div class="price-detail recommended-price">
+                            <span class="price-label">Annual Fee:</span>
+                            <span class="price-value">₦15,000,000</span>
+                        </div>
+                        <div class="price-detail recommended-price">
+                            <span class="price-label">Total Year 1:</span>
+                            <span class="price-value highlight">₦15,000,000</span>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="savings-banner">
+                    <h3>💰 Save ₦5,500,000</h3>
+                    <p>26.8% Cost Reduction with Annual Subscription</p>
+                </div>
+
+                <a href="https://servprop.strexcel.com/rfestimate---ultimate-restaurant-solution"
+                    class="cta-btn premium"
+                    style="width: 100%; max-width: 100%; margin-top: 25px; display: block;">Subscribe Now</a>
+            </div>
+        </div>
+
+        <!-- Summary Section -->
+        <div class="summary-section">
+            <h2>Summary of Value per Package</h2>
+
+            <div class="summary-grid">
+                <div class="summary-card">
+                    <h3>VIP Loyalty System</h3>
+                    <p>Get started with automated loyalty campaigns that re-engage past customers and increase repeat
+                        visits — all via email.</p>
+                </div>
+
+                <div class="summary-card">
+                    <h3>VIP Loyalty System Multi-Channel</h3>
+                    <p>Boost visibility and maximize open rates by reaching customers across SMS, WhatsApp, iMessage,
+                        and email.</p>
+                </div>
+
+                <div class="summary-card">
+                    <h3>Complete Restaurant Solution</h3>
+                    <p>Automate your loyalty campaigns, get more reviews, and never miss an order — all in one system.
+                    </p>
+                </div>
+
+                <div class="summary-card">
+                    <h3>⭐ Ultimate Restaurant Solution</h3>
+                    <p>The total restaurant automation suite — loyalty, reviews, referrals, and AI-powered ordering
+                        across all channels.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openPricingModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closePricingModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        function closeModalOnOutsideClick(event, modalId) {
+            if (event.target.classList.contains('pricing-modal')) {
+                closePricingModal(modalId);
+            }
+        }
+
+        // Close modal with Escape key
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                const modals = document.querySelectorAll('.pricing-modal.active');
+                modals.forEach(modal => {
+                    modal.classList.remove('active');
+                });
+                document.body.style.overflow = 'auto';
+            }
+        });
+    </script>
+</body>
+
+</html>
